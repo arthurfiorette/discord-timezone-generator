@@ -3,6 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generate Discord local time messages like '1pm for me is <t:...:t> for you' with shareable presets, custom templates, and timezone-aware timestamps." />
+    <meta name="keywords" content="discord timestamp generator, discord timezone generator, discord local time, discord time converter, discord unix timestamp, discord message generator" />
+    <meta name="author" content="Arthur Fiorette" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#1e2124" />
+    <meta name="application-name" content="Discord Timezone Generator" />
+    <meta name="apple-mobile-web-app-title" content="Discord Timezone Generator" />
+    <link rel="canonical" href="https://arthur.run/discord-timezone-generator" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Discord Timezone Generator" />
+    <meta property="og:description" content="Build shareable Discord messages that render the correct local time for everyone." />
+    <meta property="og:url" content="https://arthur.run/discord-timezone-generator" />
+    <meta property="og:site_name" content="Discord Timezone Generator" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://arthur.run/discord-timezone-generator/social-preview.svg" />
+    <meta property="og:image:alt" content="Discord Timezone Generator preview card" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Discord Timezone Generator" />
+    <meta name="twitter:description" content="Generate Discord local-time messages with presets, custom templates, and shareable URLs." />
+    <meta name="twitter:site" content="@arthurfiorette" />
+    <meta name="twitter:creator" content="@arthurfiorette" />
+    <meta name="twitter:image" content="https://arthur.run/discord-timezone-generator/social-preview.svg" />
     <title>Discord Timezone Generator</title>
     <!-- Privacy-friendly analytics by Plausible -->
     <script async src="https://metrics.arthur.one/js/pa-HYf-DrdPzKR77NmM9i_cA.js"></script>
@@ -16,17 +41,34 @@
       };
       plausible.init();
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Discord Timezone Generator",
+        "url": "https://arthur.run/discord-timezone-generator",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "description": "Generate Discord timestamp messages that render local time for other users.",
+        "author": {
+          "@type": "Person",
+          "name": "Arthur Fiorette",
+          "url": "https://arthur.place"
+        }
+      }
+    </script>
     <style>
       :root {
         color-scheme: dark;
-        --bg: #0f1117;
-        --panel: #171a22;
-        --panel-2: #1f2430;
-        --text: #eef2ff;
-        --muted: #9ba7c2;
-        --border: #2e3545;
-        --accent: #6ea8fe;
-        --accent-2: #8ec5ff;
+        --bg: #1e2124;
+        --panel: #282b30;
+        --panel-2: #282b30;
+        --panel-3: #36393e;
+        --text: #f2f3f5;
+        --muted: #b5bac1;
+        --border: #424549;
+        --accent: #7289da;
+        --accent-2: #8ea1e1;
         --success: #74d99f;
       }
 
@@ -38,20 +80,19 @@
         margin: 0;
         min-height: 100vh;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background:
-          radial-gradient(circle at top, rgba(110, 168, 254, 0.18), transparent 32%),
-          var(--bg);
+        background: var(--bg);
         color: var(--text);
       }
 
       main {
-        width: min(920px, calc(100% - 32px));
+        width: min(1240px, calc(100% - 32px));
         margin: 0 auto;
         padding: 32px 0 48px;
       }
 
       .hero {
         margin-bottom: 24px;
+        max-width: 900px;
       }
 
       h1 {
@@ -68,25 +109,37 @@
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 28px;
+        align-items: start;
+        grid-template-areas:
+          "time template"
+          "output template";
       }
 
       .card {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 100%), var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 18px;
-        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
       }
 
-      .card.full {
-        grid-column: 1 / -1;
+      .time-card {
+        grid-area: time;
+      }
+
+      .template-card {
+        grid-area: template;
+      }
+
+      .output-card {
+        grid-area: output;
       }
 
       .card h2 {
-        margin: 0 0 14px;
-        font-size: 1rem;
+        margin: 0 0 16px;
+        font-size: 1.05rem;
       }
 
       .fields {
@@ -111,7 +164,7 @@
       textarea,
       button {
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: 8px;
         background: var(--panel-2);
         color: var(--text);
         font: inherit;
@@ -141,29 +194,133 @@
       }
 
       button.primary {
-        background: linear-gradient(180deg, var(--accent), #568df1);
+        background: var(--accent);
         border-color: transparent;
-        color: #081120;
+        color: #ffffff;
         font-weight: 700;
       }
 
+      .button-content {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .button-icon {
+        width: 1.05rem;
+        height: 1.05rem;
+        flex: none;
+      }
+
       .actions {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .secondary-action {
+        width: auto;
+        height: auto;
+        padding: 8px;
+        justify-content: center;
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+      }
+
+      .secondary-action .button-content {
+        justify-content: center;
+      }
+
+      .secondary-action .button-label {
+        display: none;
+      }
+
+      .share-action {
+        color: #7289da;
+      }
+
+      .clear-action {
+        color: #ed6a5e;
+      }
+
+      .language-picker,
+      .preset-picker {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
       }
 
+      .language-button,
+      .preset-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .language-button {
+        min-width: auto;
+        justify-content: center;
+        padding: 4px;
+        font-size: 1.55rem;
+        background: transparent;
+        border: 0;
+        opacity: 0.6;
+      }
+
+      .language-button span {
+        line-height: 1;
+      }
+
+      .language-button:hover,
+      .secondary-action:hover {
+        background: transparent;
+      }
+
+      .preset-button {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+      }
+
+      .language-button.is-active {
+        color: var(--text);
+        opacity: 1;
+        text-shadow: 0 0 14px rgba(114, 137, 218, 0.35);
+      }
+
+      .preset-button.is-active {
+        border-color: var(--accent);
+        background: rgba(114, 137, 218, 0.18);
+      }
+
+      .counter-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .footer-note {
+        margin-top: 18px;
+      }
+
+      .footer-note a {
+        color: var(--accent-2);
+      }
+
       .output {
         display: grid;
-        gap: 10px;
+        gap: 12px;
       }
 
       .preview,
       .code {
         padding: 14px;
-        border-radius: 12px;
+        border-radius: 8px;
         border: 1px solid var(--border);
-        background: #12151d;
+        background: var(--bg);
       }
 
       .code {
@@ -177,13 +334,51 @@
         gap: 8px;
       }
 
+      .placeholder-panel {
+        display: grid;
+        gap: 10px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+
+      .placeholder-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+      }
+
+      .placeholder-title {
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .placeholder-hint {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
       .token {
         padding: 6px 10px;
         border: 1px solid var(--border);
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.02);
+        border-radius: 8px;
+        background: rgba(66, 69, 73, 0.18);
         color: var(--muted);
         font-size: 0.85rem;
+      }
+
+      button.token {
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 140ms ease;
+      }
+
+      button.token:hover {
+        border-color: rgba(114, 137, 218, 0.7);
+        background: rgba(114, 137, 218, 0.12);
+        color: var(--text);
       }
 
       .meta {
@@ -200,8 +395,19 @@
           grid-template-columns: 1fr;
         }
 
+        .grid {
+          grid-template-areas:
+            "time"
+            "template"
+            "output";
+        }
+
+        .actions {
+          flex-wrap: wrap;
+        }
+
         main {
-          width: min(100% - 20px, 920px);
+          width: min(100% - 20px, 1240px);
           padding-top: 20px;
         }
       }
@@ -218,7 +424,7 @@
       </section>
 
       <section class="grid">
-        <article class="card">
+        <article class="card time-card">
           <h2>Time</h2>
           <div class="fields">
             <div class="row">
@@ -233,54 +439,90 @@
             </div>
             <label>
               Your plain-text time label
-              <input id="label" type="text" placeholder="1pm" />
+              <input id="label" type="text" placeholder="1pm" maxlength="190" />
             </label>
+            <div class="counter-row meta">
+              <span>Free text is limited to 190 characters.</span>
+              <span id="label-count">0/190</span>
+            </div>
             <p class="hint meta">
               The date matters if your timezone changes with daylight saving time. The label stays as plain text.
             </p>
           </div>
         </article>
 
-        <article class="card">
+        <article class="card template-card">
           <h2>Template</h2>
           <div class="fields">
-            <div class="row">
-              <label>
-                Language
-                <select id="language"></select>
-              </label>
-              <label>
-                Preset
-                <select id="preset"></select>
-              </label>
+            <div>
+              <div class="meta">Language</div>
+              <div id="language-picker" class="language-picker"></div>
+            </div>
+            <div>
+              <div class="meta">Presets</div>
+              <div id="preset-picker" class="preset-picker"></div>
             </div>
             <label>
-              Custom template
-              <textarea id="template" spellcheck="false"></textarea>
+              Custom template override
+              <textarea id="template" spellcheck="false" maxlength="190"></textarea>
             </label>
-            <div>
-              <div class="meta">Available placeholders</div>
+            <div class="counter-row meta">
+              <span>Changing language or preset loads that text here for editing.</span>
+              <span id="template-count">0/190</span>
+            </div>
+            <div class="placeholder-panel">
+              <div class="placeholder-header">
+                <div class="placeholder-title">Placeholder shortcuts</div>
+                <div class="placeholder-hint">Click to insert into the custom template</div>
+              </div>
               <div class="token-list">
-                <span class="token">{label}</span>
-                <span class="token">{time}</span>
-                <span class="token">{longTime}</span>
-                <span class="token">{dateTime}</span>
-                <span class="token">{fullDateTime}</span>
-                <span class="token">{relative}</span>
-                <span class="token">{timestamp}</span>
+                <button class="token" type="button" data-token="{label}">{label}</button>
+                <button class="token" type="button" data-token="{time}">{time}</button>
+                <button class="token" type="button" data-token="{longTime}">{longTime}</button>
+                <button class="token" type="button" data-token="{dateTime}">{dateTime}</button>
+                <button class="token" type="button" data-token="{fullDateTime}">{fullDateTime}</button>
+                <button class="token" type="button" data-token="{relative}">{relative}</button>
+                <button class="token" type="button" data-token="{timestamp}">{timestamp}</button>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="card full">
+        <article class="card output-card">
           <h2>Output</h2>
           <div class="output">
             <div class="actions">
-              <button id="copy" class="primary" type="button">Copy message</button>
-              <button id="share" type="button">Share</button>
-              <button id="clear" type="button">Clear</button>
-              <button id="reset" type="button">Reset template</button>
+              <button id="copy" class="primary" type="button">
+                <span class="button-content">
+                  <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                    <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+                  </svg>
+                  <span>Copy message</span>
+                </span>
+              </button>
+              <button id="share" class="secondary-action share-action" type="button" aria-label="Share link" title="Share link">
+                <span class="button-content">
+                  <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <path d="M8.6 13.5 15.4 17.5"></path>
+                    <path d="M15.4 6.5 8.6 10.5"></path>
+                  </svg>
+                  <span class="button-label">Share</span>
+                </span>
+              </button>
+              <button id="clear" class="secondary-action clear-action" type="button" aria-label="Clear state" title="Clear state">
+                <span class="button-content">
+                  <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4h8v2"></path>
+                    <path d="m19 6-1 14H6L5 6"></path>
+                  </svg>
+                  <span class="button-label">Clear</span>
+                </span>
+              </button>
             </div>
 
             <div>
@@ -298,12 +540,17 @@
           </div>
         </article>
       </section>
+      <p class="meta footer-note">
+        This page is open source. <a href="https://github.com/arthurfiorette/discord-timezone-generator">Edit it on GitHub</a>.
+      </p>
     </main>
 
     <script>
       const templateLibrary = {
         en: {
           label: "English",
+          flag: "🇺🇸",
+          locale: "en-US",
           presets: [
             "{label} for me is {time} for you",
             "Meeting starts at {time} for you",
@@ -313,6 +560,8 @@
         },
         pt: {
           label: "Portuguese",
+          flag: "🇧🇷",
+          locale: "pt-BR",
           presets: [
             "{label} para mim é {time} para você",
             "A reunião começa às {time} para você",
@@ -322,6 +571,8 @@
         },
         es: {
           label: "Spanish",
+          flag: "🇪🇸",
+          locale: "es-ES",
           presets: [
             "{label} para mi es {time} para ti",
             "La reunion empieza a las {time} para ti",
@@ -331,6 +582,8 @@
         },
         fr: {
           label: "French",
+          flag: "🇫🇷",
+          locale: "fr-FR",
           presets: [
             "{label} pour moi, c'est {time} pour toi",
             "La reunion commence a {time} pour toi",
@@ -340,6 +593,8 @@
         },
         de: {
           label: "German",
+          flag: "🇩🇪",
+          locale: "de-DE",
           presets: [
             "{label} fur mich ist {time} fur dich",
             "Das Meeting beginnt um {time} fur dich",
@@ -352,9 +607,12 @@
       const dateInput = document.querySelector("#date");
       const timeInput = document.querySelector("#time");
       const labelInput = document.querySelector("#label");
-      const languageSelect = document.querySelector("#language");
-      const presetSelect = document.querySelector("#preset");
+      const labelCount = document.querySelector("#label-count");
+      const languagePicker = document.querySelector("#language-picker");
+      const presetPicker = document.querySelector("#preset-picker");
       const templateInput = document.querySelector("#template");
+      const templateCount = document.querySelector("#template-count");
+      const tokenButtons = document.querySelectorAll("[data-token]");
       const output = document.querySelector("#output");
       const preview = document.querySelector("#preview");
       const details = document.querySelector("#details");
@@ -362,7 +620,9 @@
       const copyButton = document.querySelector("#copy");
       const shareButton = document.querySelector("#share");
       const clearButton = document.querySelector("#clear");
-      const resetButton = document.querySelector("#reset");
+      const defaultLanguage = "en";
+      let currentLanguage = defaultLanguage;
+      let selectedPresetIndex = 0;
       let labelWasEdited = false;
 
       function pad(value) {
@@ -381,15 +641,34 @@
         labelInput.value = formatTimeLabel(defaultTime);
       }
 
-      function formatTimeLabel(date) {
-        let hours = date.getHours();
-        const suffix = hours >= 12 ? "pm" : "am";
-        hours = hours % 12 || 12;
-        if (date.getMinutes() === 0) {
-          return `${hours}${suffix}`;
+      function getCurrentLocale(language = currentLanguage) {
+        return templateLibrary[language]?.locale || "en-US";
+      }
+
+      function formatTimeLabel(date, language = currentLanguage) {
+        if (language === "en") {
+          let hours = date.getHours();
+          const suffix = hours >= 12 ? "pm" : "am";
+          hours = hours % 12 || 12;
+          if (date.getMinutes() === 0) {
+            return `${hours}${suffix}`;
+          }
+
+          return `${hours}:${pad(date.getMinutes())}${suffix}`;
         }
 
-        return `${hours}:${pad(date.getMinutes())}${suffix}`;
+        if (language === "pt") {
+          if (date.getMinutes() === 0) {
+            return `${date.getHours()}h`;
+          }
+
+          return `${date.getHours()}h${pad(date.getMinutes())}`;
+        }
+
+        return new Intl.DateTimeFormat(getCurrentLocale(language), {
+          hour: "numeric",
+          minute: date.getMinutes() === 0 ? undefined : "2-digit",
+        }).format(date);
       }
 
       function buildLocalDate() {
@@ -401,6 +680,46 @@
         const [hours, minutes] = timeInput.value.split(":").map(Number);
 
         return new Date(year, month - 1, day, hours, minutes, 0, 0);
+      }
+
+      function updateCounters() {
+        labelCount.textContent = `${labelInput.value.length}/190`;
+        templateCount.textContent = `${templateInput.value.length}/190`;
+      }
+
+      function getCurrentPresets() {
+        return templateLibrary[currentLanguage].presets;
+      }
+
+      function getSelectedPreset() {
+        return getCurrentPresets()[selectedPresetIndex] || getCurrentPresets()[0] || "";
+      }
+
+      function getActiveTemplate() {
+        return templateInput.value.trim() || getSelectedPreset();
+      }
+
+      function insertIntoTemplate(token) {
+        const currentValue = templateInput.value;
+        const start = templateInput.selectionStart ?? currentValue.length;
+        const end = templateInput.selectionEnd ?? currentValue.length;
+        const nextValue = `${currentValue.slice(0, start)}${token}${currentValue.slice(end)}`;
+
+        if (nextValue.length > 190) {
+          status.textContent = "Template limit reached.";
+          window.setTimeout(() => {
+            status.textContent = "";
+          }, 1800);
+          return;
+        }
+
+        templateInput.value = nextValue;
+        const caret = start + token.length;
+        templateInput.focus();
+        templateInput.setSelectionRange(caret, caret);
+        updateCounters();
+        renderPresetButtons();
+        updateOutput();
       }
 
       function tokenMap(timestamp, date) {
@@ -455,30 +774,53 @@
         });
       }
 
-      function fillLanguages() {
-        for (const [key, value] of Object.entries(templateLibrary)) {
-          const option = document.createElement("option");
-          option.value = key;
-          option.textContent = value.label;
-          languageSelect.append(option);
-        }
+      function renderLanguageButtons() {
+        languagePicker.replaceChildren();
 
-        languageSelect.value = "en";
+        for (const [key, value] of Object.entries(templateLibrary)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `language-button${key === currentLanguage ? " is-active" : ""}`;
+          button.title = value.label;
+          button.setAttribute("aria-label", value.label);
+          button.innerHTML = `<span aria-hidden="true">${value.flag}</span>`;
+          button.addEventListener("click", () => {
+            currentLanguage = key;
+            selectedPresetIndex = 0;
+            templateInput.value = getSelectedPreset();
+            if (!labelWasEdited) {
+              const date = buildLocalDate();
+              if (date) {
+                labelInput.value = formatTimeLabel(date, currentLanguage);
+                updateCounters();
+              }
+            }
+            renderLanguageButtons();
+            renderPresetButtons();
+            updateOutput();
+          });
+          languagePicker.append(button);
+        }
       }
 
-      function fillPresets() {
-        const { presets } = templateLibrary[languageSelect.value];
-        presetSelect.replaceChildren();
+      function renderPresetButtons() {
+        presetPicker.replaceChildren();
 
-        presets.forEach((preset, index) => {
-          const option = document.createElement("option");
-          option.value = String(index);
-          option.textContent = preset;
-          presetSelect.append(option);
+        getCurrentPresets().forEach((preset, index) => {
+          const button = document.createElement("button");
+          const isActive = index === selectedPresetIndex;
+          button.type = "button";
+          button.className = `preset-button${isActive ? " is-active" : ""}`;
+          button.textContent = preset;
+          button.addEventListener("click", () => {
+            selectedPresetIndex = index;
+            templateInput.value = preset;
+            updateCounters();
+            renderPresetButtons();
+            updateOutput();
+          });
+          presetPicker.append(button);
         });
-
-        presetSelect.value = "0";
-        templateInput.value = presets[0];
       }
 
       function syncQuery() {
@@ -487,9 +829,9 @@
         if (dateInput.value) params.set("date", dateInput.value);
         if (timeInput.value) params.set("time", timeInput.value);
         if (labelInput.value.trim()) params.set("label", labelInput.value.trim());
-        params.set("lang", languageSelect.value);
-        params.set("preset", presetSelect.value);
-        if (templateInput.value) params.set("template", templateInput.value);
+        params.set("lang", currentLanguage);
+        params.set("preset", String(selectedPresetIndex));
+        if (templateInput.value.trim()) params.set("template", templateInput.value.trim());
 
         const query = params.toString();
         const url = query ? `${window.location.pathname}?${query}` : window.location.pathname;
@@ -500,10 +842,10 @@
         const params = new URLSearchParams(window.location.search);
         const language = params.get("lang");
         if (language && templateLibrary[language]) {
-          languageSelect.value = language;
+          currentLanguage = language;
         }
 
-        fillPresets();
+        renderLanguageButtons();
 
         const date = params.get("date");
         const time = params.get("time");
@@ -514,13 +856,14 @@
         if (date) dateInput.value = date;
         if (time) timeInput.value = time;
 
-        if (preset !== null && templateLibrary[languageSelect.value].presets[Number(preset)]) {
-          presetSelect.value = preset;
-          templateInput.value = templateLibrary[languageSelect.value].presets[Number(preset)];
+        if (preset !== null && getCurrentPresets()[Number(preset)]) {
+          selectedPresetIndex = Number(preset);
         }
 
         if (template !== null) {
           templateInput.value = template;
+        } else {
+          templateInput.value = getSelectedPreset();
         }
 
         if (label !== null) {
@@ -529,17 +872,24 @@
         } else {
           const localDate = buildLocalDate();
           if (localDate) {
-            labelInput.value = formatTimeLabel(localDate);
+            labelInput.value = formatTimeLabel(localDate, currentLanguage);
           }
         }
+
+        updateCounters();
+        renderPresetButtons();
       }
 
       function clearState() {
-        languageSelect.value = "en";
+        currentLanguage = defaultLanguage;
+        selectedPresetIndex = 0;
         setDefaultDateTime();
-        fillPresets();
+        templateInput.value = getSelectedPreset();
         labelWasEdited = false;
         status.textContent = "";
+        updateCounters();
+        renderLanguageButtons();
+        renderPresetButtons();
         window.history.replaceState({}, "", window.location.pathname);
         updateOutput({ syncUrl: false });
       }
@@ -556,11 +906,11 @@
 
         const timestamp = Math.floor(date.getTime() / 1000);
         const tokens = tokenMap(timestamp, date);
-        const message = applyTemplate(templateInput.value, tokens);
+        const message = applyTemplate(getActiveTemplate(), tokens);
         const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local timezone";
 
         output.textContent = message;
-        preview.textContent = previewText(templateInput.value, date);
+        preview.textContent = previewText(getActiveTemplate(), date);
         details.textContent = `Unix timestamp: ${timestamp} | Timezone: ${timeZone}`;
         if (syncUrl) syncQuery();
       }
@@ -593,50 +943,41 @@
         }, 1800);
       }
 
-      fillLanguages();
       setDefaultDateTime();
       applyQueryState();
       updateOutput({ syncUrl: false });
-
-      languageSelect.addEventListener("change", () => {
-        fillPresets();
-        updateOutput();
-      });
-
-      presetSelect.addEventListener("change", () => {
-        templateInput.value = templateLibrary[languageSelect.value].presets[Number(presetSelect.value)];
-        updateOutput();
-      });
 
       dateInput.addEventListener("input", updateOutput);
       timeInput.addEventListener("input", () => {
         if (!labelWasEdited) {
           const date = buildLocalDate();
           if (date) {
-            labelInput.value = formatTimeLabel(date);
+            labelInput.value = formatTimeLabel(date, currentLanguage);
           }
         }
 
+        updateCounters();
         updateOutput();
       });
       labelInput.addEventListener("input", () => {
         labelWasEdited = true;
+        updateCounters();
         updateOutput();
       });
-      templateInput.addEventListener("input", updateOutput);
+      templateInput.addEventListener("input", () => {
+        updateCounters();
+        renderPresetButtons();
+        updateOutput();
+      });
+      tokenButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          insertIntoTemplate(button.dataset.token);
+        });
+      });
 
       copyButton.addEventListener("click", copyOutput);
       shareButton.addEventListener("click", shareOutput);
       clearButton.addEventListener("click", clearState);
-      resetButton.addEventListener("click", () => {
-        templateInput.value = templateLibrary[languageSelect.value].presets[Number(presetSelect.value)];
-        const date = buildLocalDate();
-        if (date) {
-          labelInput.value = formatTimeLabel(date);
-        }
-        labelWasEdited = false;
-        updateOutput();
-      });
     </script>
   </body>
 </html>

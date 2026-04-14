@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title>Discord Timezone Generator</title>
+  <desc>Clock inside a chat bubble.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#6ea8fe" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+  </defs>
+  <path d="M16 18c0-3.314 2.686-6 6-6h20c9.941 0 18 8.059 18 18v0c0 9.941-8.059 18-18 18H31.5l-10.38 7.784A1.5 1.5 0 0 1 18.5 54.6V48h-2.5c-6.627 0-12-5.373-12-12V18z" fill="url(#bg)" />
+  <circle cx="32" cy="30" r="12" fill="#0f1117" opacity="0.98" />
+  <circle cx="32" cy="30" r="9.5" fill="none" stroke="#eef2ff" stroke-width="2.5" />
+  <path d="M32 24v6l4 2.5" fill="none" stroke="#eef2ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" />
+</svg>
