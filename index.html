@@ -193,6 +193,12 @@
         transform: translateY(-1px);
       }
 
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+        transform: none;
+      }
+
       button.primary {
         background: var(--accent);
         border-color: transparent;
@@ -623,6 +629,7 @@
       const defaultLanguage = "en";
       let currentLanguage = defaultLanguage;
       let selectedPresetIndex = 0;
+      // Once the label is edited manually, keep later time/language changes from overwriting user wording.
       let labelWasEdited = false;
 
       function pad(value) {
@@ -678,8 +685,25 @@
 
         const [year, month, day] = dateInput.value.split("-").map(Number);
         const [hours, minutes] = timeInput.value.split(":").map(Number);
+        const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
 
-        return new Date(year, month - 1, day, hours, minutes, 0, 0);
+        // Local Date construction can silently normalize skipped DST times, so reject anything that round-trips differently.
+        if (
+          date.getFullYear() !== year ||
+          date.getMonth() !== month - 1 ||
+          date.getDate() !== day ||
+          date.getHours() !== hours ||
+          date.getMinutes() !== minutes
+        ) {
+          return null;
+        }
+
+        return date;
+      }
+
+      function setActionAvailability(enabled) {
+        copyButton.disabled = !enabled;
+        shareButton.disabled = !enabled;
       }
 
       function updateCounters() {
@@ -760,7 +784,20 @@
 
         let relativeText = "now";
         if (relativeMinutes !== 0) {
-          relativeText = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(relativeMinutes, "minute");
+          // Discord picks larger relative units over time, so the local preview mirrors that roughly instead of staying in minutes forever.
+          const absMinutes = Math.abs(relativeMinutes);
+          let value = relativeMinutes;
+          let unit = "minute";
+
+          if (absMinutes >= 1440) {
+            value = Math.round(relativeMinutes / 1440);
+            unit = "day";
+          } else if (absMinutes >= 60) {
+            value = Math.round(relativeMinutes / 60);
+            unit = "hour";
+          }
+
+          relativeText = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(value, unit);
         }
 
         return template.replace(/\{(label|time|longTime|dateTime|fullDateTime|relative|timestamp)\}/g, (_, token) => {
@@ -808,7 +845,7 @@
 
         getCurrentPresets().forEach((preset, index) => {
           const button = document.createElement("button");
-          const isActive = index === selectedPresetIndex;
+          const isActive = templateInput.value.trim() === preset;
           button.type = "button";
           button.className = `preset-button${isActive ? " is-active" : ""}`;
           button.textContent = preset;
@@ -897,9 +934,10 @@
       function updateOutput({ syncUrl = true } = {}) {
         const date = buildLocalDate();
         if (!date || Number.isNaN(date.getTime())) {
-          output.textContent = "Choose a valid date and time.";
+          output.textContent = "Choose a valid date and time. Skipped DST times are not supported.";
           preview.textContent = "";
           details.textContent = "";
+          setActionAvailability(false);
           if (syncUrl) syncQuery();
           return;
         }
@@ -912,6 +950,7 @@
         output.textContent = message;
         preview.textContent = previewText(getActiveTemplate(), date);
         details.textContent = `Unix timestamp: ${timestamp} | Timezone: ${timeZone}`;
+        setActionAvailability(true);
         if (syncUrl) syncQuery();
       }
 
