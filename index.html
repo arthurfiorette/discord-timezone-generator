@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discord Timezone Generator</title>
+    <!-- Privacy-friendly analytics by Plausible -->
+    <script async src="https://metrics.arthur.one/js/pa-HYf-DrdPzKR77NmM9i_cA.js"></script>
+    <script>
+      window.plausible = window.plausible || function () {
+        plausible.q = plausible.q || [];
+        plausible.q.push(arguments);
+      };
+      plausible.init = plausible.init || function (i) {
+        plausible.o = i || {};
+      };
+      plausible.init();
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f1117;
+        --panel: #171a22;
+        --panel-2: #1f2430;
+        --text: #eef2ff;
+        --muted: #9ba7c2;
+        --border: #2e3545;
+        --accent: #6ea8fe;
+        --accent-2: #8ec5ff;
+        --success: #74d99f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top, rgba(110, 168, 254, 0.18), transparent 32%),
+          var(--bg);
+        color: var(--text);
+      }
+
+      main {
+        width: min(920px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.05;
+      }
+
+      .hero p,
+      .hint,
+      .meta {
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 100%), var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+      }
+
+      .card.full {
+        grid-column: 1 / -1;
+      }
+
+      .card h2 {
+        margin: 0 0 14px;
+        font-size: 1rem;
+      }
+
+      .fields {
+        display: grid;
+        gap: 14px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        font-size: 0.95rem;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel-2);
+        color: var(--text);
+        font: inherit;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+      }
+
+      textarea {
+        min-height: 150px;
+        resize: vertical;
+      }
+
+      button {
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      button.primary {
+        background: linear-gradient(180deg, var(--accent), #568df1);
+        border-color: transparent;
+        color: #081120;
+        font-weight: 700;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .output {
+        display: grid;
+        gap: 10px;
+      }
+
+      .preview,
+      .code {
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #12151d;
+      }
+
+      .code {
+        font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+        word-break: break-word;
+      }
+
+      .token-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .token {
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .meta {
+        font-size: 0.9rem;
+      }
+
+      .success {
+        color: var(--success);
+      }
+
+      @media (max-width: 760px) {
+        .grid,
+        .row {
+          grid-template-columns: 1fr;
+        }
+
+        main {
+          width: min(100% - 20px, 920px);
+          padding-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1>Discord Timezone Generator</h1>
+        <p>
+          Build a message like <code>1pm for me is &lt;t:...:t&gt; for you</code> using your local timezone.
+          Pick a date and time, choose a template, then copy the final text into Discord.
+        </p>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Time</h2>
+          <div class="fields">
+            <div class="row">
+              <label>
+                Date
+                <input id="date" type="date" />
+              </label>
+              <label>
+                Time
+                <input id="time" type="time" step="60" />
+              </label>
+            </div>
+            <label>
+              Your plain-text time label
+              <input id="label" type="text" placeholder="1pm" />
+            </label>
+            <p class="hint meta">
+              The date matters if your timezone changes with daylight saving time. The label stays as plain text.
+            </p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Template</h2>
+          <div class="fields">
+            <div class="row">
+              <label>
+                Language
+                <select id="language"></select>
+              </label>
+              <label>
+                Preset
+                <select id="preset"></select>
+              </label>
+            </div>
+            <label>
+              Custom template
+              <textarea id="template" spellcheck="false"></textarea>
+            </label>
+            <div>
+              <div class="meta">Available placeholders</div>
+              <div class="token-list">
+                <span class="token">{label}</span>
+                <span class="token">{time}</span>
+                <span class="token">{longTime}</span>
+                <span class="token">{dateTime}</span>
+                <span class="token">{fullDateTime}</span>
+                <span class="token">{relative}</span>
+                <span class="token">{timestamp}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card full">
+          <h2>Output</h2>
+          <div class="output">
+            <div class="actions">
+              <button id="copy" class="primary" type="button">Copy message</button>
+              <button id="share" type="button">Share</button>
+              <button id="clear" type="button">Clear</button>
+              <button id="reset" type="button">Reset template</button>
+            </div>
+
+            <div>
+              <div class="meta">Discord message</div>
+              <div id="output" class="code"></div>
+            </div>
+
+            <div>
+              <div class="meta">Local preview</div>
+              <div id="preview" class="preview"></div>
+            </div>
+
+            <div class="meta" id="details"></div>
+            <div class="meta success" id="status" aria-live="polite"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const templateLibrary = {
+        en: {
+          label: "English",
+          presets: [
+            "{label} for me is {time} for you",
+            "Meeting starts at {time} for you",
+            "I mean {dateTime} in my timezone",
+            "Let's meet at {time} for you ({relative})",
+          ],
+        },
+        pt: {
+          label: "Portuguese",
+          presets: [
+            "{label} para mim é {time} para você",
+            "A reunião começa às {time} para você",
+            "Quis dizer {dateTime} no meu fuso horário",
+            "Vamos marcar para {time} ({relative})",
+          ],
+        },
+        es: {
+          label: "Spanish",
+          presets: [
+            "{label} para mi es {time} para ti",
+            "La reunion empieza a las {time} para ti",
+            "Me refiero a {dateTime} en mi horario",
+            "Quedamos a las {time} ({relative})",
+          ],
+        },
+        fr: {
+          label: "French",
+          presets: [
+            "{label} pour moi, c'est {time} pour toi",
+            "La reunion commence a {time} pour toi",
+            "Je parle de {dateTime} dans mon fuseau horaire",
+            "On se retrouve a {time} ({relative})",
+          ],
+        },
+        de: {
+          label: "German",
+          presets: [
+            "{label} fur mich ist {time} fur dich",
+            "Das Meeting beginnt um {time} fur dich",
+            "Ich meine {dateTime} bei mir",
+            "Lass uns um {time} treffen ({relative})",
+          ],
+        },
+      };
+
+      const dateInput = document.querySelector("#date");
+      const timeInput = document.querySelector("#time");
+      const labelInput = document.querySelector("#label");
+      const languageSelect = document.querySelector("#language");
+      const presetSelect = document.querySelector("#preset");
+      const templateInput = document.querySelector("#template");
+      const output = document.querySelector("#output");
+      const preview = document.querySelector("#preview");
+      const details = document.querySelector("#details");
+      const status = document.querySelector("#status");
+      const copyButton = document.querySelector("#copy");
+      const shareButton = document.querySelector("#share");
+      const clearButton = document.querySelector("#clear");
+      const resetButton = document.querySelector("#reset");
+      let labelWasEdited = false;
+
+      function pad(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function setDefaultDateTime() {
+        const now = new Date();
+        const defaultTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0, 0, 0);
+        dateInput.value = [
+          defaultTime.getFullYear(),
+          pad(defaultTime.getMonth() + 1),
+          pad(defaultTime.getDate()),
+        ].join("-");
+        timeInput.value = `${pad(defaultTime.getHours())}:${pad(defaultTime.getMinutes())}`;
+        labelInput.value = formatTimeLabel(defaultTime);
+      }
+
+      function formatTimeLabel(date) {
+        let hours = date.getHours();
+        const suffix = hours >= 12 ? "pm" : "am";
+        hours = hours % 12 || 12;
+        if (date.getMinutes() === 0) {
+          return `${hours}${suffix}`;
+        }
+
+        return `${hours}:${pad(date.getMinutes())}${suffix}`;
+      }
+
+      function buildLocalDate() {
+        if (!dateInput.value || !timeInput.value) {
+          return null;
+        }
+
+        const [year, month, day] = dateInput.value.split("-").map(Number);
+        const [hours, minutes] = timeInput.value.split(":").map(Number);
+
+        return new Date(year, month - 1, day, hours, minutes, 0, 0);
+      }
+
+      function tokenMap(timestamp, date) {
+        return {
+          label: labelInput.value.trim() || formatTimeLabel(date),
+          time: `<t:${timestamp}:t>`,
+          longTime: `<t:${timestamp}:T>`,
+          dateTime: `<t:${timestamp}:f>`,
+          fullDateTime: `<t:${timestamp}:F>`,
+          relative: `<t:${timestamp}:R>`,
+          timestamp: String(timestamp),
+        };
+      }
+
+      function applyTemplate(template, tokens) {
+        return template.replace(/\{(label|time|longTime|dateTime|fullDateTime|relative|timestamp)\}/g, (_, token) => tokens[token]);
+      }
+
+      function previewText(template, date) {
+        const formatterTime = new Intl.DateTimeFormat(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        const formatterLong = new Intl.DateTimeFormat(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const formatterDateTime = new Intl.DateTimeFormat(undefined, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+        const formatterFull = new Intl.DateTimeFormat(undefined, {
+          dateStyle: "full",
+          timeStyle: "short",
+        });
+        const relativeMinutes = Math.round((date.getTime() - Date.now()) / 60000);
+
+        let relativeText = "now";
+        if (relativeMinutes !== 0) {
+          relativeText = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(relativeMinutes, "minute");
+        }
+
+        return template.replace(/\{(label|time|longTime|dateTime|fullDateTime|relative|timestamp)\}/g, (_, token) => {
+          if (token === "label") return labelInput.value.trim() || formatTimeLabel(date);
+          if (token === "time") return formatterTime.format(date);
+          if (token === "longTime") return formatterLong.format(date);
+          if (token === "dateTime") return formatterDateTime.format(date);
+          if (token === "fullDateTime") return formatterFull.format(date);
+          if (token === "relative") return relativeText;
+          return String(Math.floor(date.getTime() / 1000));
+        });
+      }
+
+      function fillLanguages() {
+        for (const [key, value] of Object.entries(templateLibrary)) {
+          const option = document.createElement("option");
+          option.value = key;
+          option.textContent = value.label;
+          languageSelect.append(option);
+        }
+
+        languageSelect.value = "en";
+      }
+
+      function fillPresets() {
+        const { presets } = templateLibrary[languageSelect.value];
+        presetSelect.replaceChildren();
+
+        presets.forEach((preset, index) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = preset;
+          presetSelect.append(option);
+        });
+
+        presetSelect.value = "0";
+        templateInput.value = presets[0];
+      }
+
+      function syncQuery() {
+        const params = new URLSearchParams();
+
+        if (dateInput.value) params.set("date", dateInput.value);
+        if (timeInput.value) params.set("time", timeInput.value);
+        if (labelInput.value.trim()) params.set("label", labelInput.value.trim());
+        params.set("lang", languageSelect.value);
+        params.set("preset", presetSelect.value);
+        if (templateInput.value) params.set("template", templateInput.value);
+
+        const query = params.toString();
+        const url = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+        window.history.replaceState({}, "", url);
+      }
+
+      function applyQueryState() {
+        const params = new URLSearchParams(window.location.search);
+        const language = params.get("lang");
+        if (language && templateLibrary[language]) {
+          languageSelect.value = language;
+        }
+
+        fillPresets();
+
+        const date = params.get("date");
+        const time = params.get("time");
+        const label = params.get("label");
+        const preset = params.get("preset");
+        const template = params.get("template");
+
+        if (date) dateInput.value = date;
+        if (time) timeInput.value = time;
+
+        if (preset !== null && templateLibrary[languageSelect.value].presets[Number(preset)]) {
+          presetSelect.value = preset;
+          templateInput.value = templateLibrary[languageSelect.value].presets[Number(preset)];
+        }
+
+        if (template !== null) {
+          templateInput.value = template;
+        }
+
+        if (label !== null) {
+          labelInput.value = label;
+          labelWasEdited = true;
+        } else {
+          const localDate = buildLocalDate();
+          if (localDate) {
+            labelInput.value = formatTimeLabel(localDate);
+          }
+        }
+      }
+
+      function clearState() {
+        languageSelect.value = "en";
+        setDefaultDateTime();
+        fillPresets();
+        labelWasEdited = false;
+        status.textContent = "";
+        window.history.replaceState({}, "", window.location.pathname);
+        updateOutput({ syncUrl: false });
+      }
+
+      function updateOutput({ syncUrl = true } = {}) {
+        const date = buildLocalDate();
+        if (!date || Number.isNaN(date.getTime())) {
+          output.textContent = "Choose a valid date and time.";
+          preview.textContent = "";
+          details.textContent = "";
+          if (syncUrl) syncQuery();
+          return;
+        }
+
+        const timestamp = Math.floor(date.getTime() / 1000);
+        const tokens = tokenMap(timestamp, date);
+        const message = applyTemplate(templateInput.value, tokens);
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local timezone";
+
+        output.textContent = message;
+        preview.textContent = previewText(templateInput.value, date);
+        details.textContent = `Unix timestamp: ${timestamp} | Timezone: ${timeZone}`;
+        if (syncUrl) syncQuery();
+      }
+
+      async function copyOutput() {
+        try {
+          await navigator.clipboard.writeText(output.textContent);
+          status.textContent = "Copied.";
+        } catch {
+          status.textContent = "Clipboard access failed. Copy the text manually.";
+        }
+
+        window.setTimeout(() => {
+          status.textContent = "";
+        }, 1800);
+      }
+
+      async function shareOutput() {
+        syncQuery();
+
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          status.textContent = "Share link copied.";
+        } catch {
+          status.textContent = "Could not copy the share link.";
+        }
+
+        window.setTimeout(() => {
+          status.textContent = "";
+        }, 1800);
+      }
+
+      fillLanguages();
+      setDefaultDateTime();
+      applyQueryState();
+      updateOutput({ syncUrl: false });
+
+      languageSelect.addEventListener("change", () => {
+        fillPresets();
+        updateOutput();
+      });
+
+      presetSelect.addEventListener("change", () => {
+        templateInput.value = templateLibrary[languageSelect.value].presets[Number(presetSelect.value)];
+        updateOutput();
+      });
+
+      dateInput.addEventListener("input", updateOutput);
+      timeInput.addEventListener("input", () => {
+        if (!labelWasEdited) {
+          const date = buildLocalDate();
+          if (date) {
+            labelInput.value = formatTimeLabel(date);
+          }
+        }
+
+        updateOutput();
+      });
+      labelInput.addEventListener("input", () => {
+        labelWasEdited = true;
+        updateOutput();
+      });
+      templateInput.addEventListener("input", updateOutput);
+
+      copyButton.addEventListener("click", copyOutput);
+      shareButton.addEventListener("click", shareOutput);
+      clearButton.addEventListener("click", clearState);
+      resetButton.addEventListener("click", () => {
+        templateInput.value = templateLibrary[languageSelect.value].presets[Number(presetSelect.value)];
+        const date = buildLocalDate();
+        if (date) {
+          labelInput.value = formatTimeLabel(date);
+        }
+        labelWasEdited = false;
+        updateOutput();
+      });
+    </script>
+  </body>
+</html>
